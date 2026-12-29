@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  *{box-sizing:border-box}
+  body{@apply m-0 bg-[#f5f7fb] text-slate-800 font-sans antialiased; font-size:14px}
+  button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+  button,a{touch-action:manipulation}
+  button{cursor:pointer}
+  button:disabled{cursor:not-allowed;opacity:.48}
+  button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{@apply outline outline-2 outline-offset-2 outline-indigo-500}
+  h1,h2,h3,p{margin:0}
+  a{text-decoration:none}
+}
+@layer components {
+ .app{min-height:100vh}
+ .topbar{@apply fixed top-0 inset-x-0 z-30 h-[72px] flex items-center justify-between bg-navy text-white px-7;box-shadow:0 1px 0 #ffffff10}
+ .brand{@apply flex items-center gap-3 text-left}
+ .brand-mark{@apply w-10 h-10 flex items-center justify-center rounded-xl bg-indigo-500 text-white}
+ .brand strong{@apply block text-xl font-bold leading-tight tracking-tight}
+ .brand strong span{@apply text-indigo-300}
+ .brand small{@apply block text-[10px] text-slate-400 leading-4}
+ .top-actions{@apply flex items-center gap-5}
+ .top-demo{@apply text-xs text-slate-300 flex items-center gap-2}
+ .top-demo span,.system-dot{@apply w-2 h-2 rounded-full bg-amber-400 shrink-0}
+ .top-icon{@apply text-slate-300 hover:text-white flex items-center justify-center w-9 h-9 rounded-lg hover:bg-white/10}
+ .avatar{@apply bg-[#364862] ring-1 ring-white/10 rounded-full w-9 h-9 flex items-center justify-center text-xs font-semibold text-slate-200}
+ .notification-wrap{@apply relative}
+ .notification{@apply absolute top-12 right-0 w-60 bg-white text-slate-800 rounded-xl shadow-lg border border-slate-200 p-4}
+ .notification p{@apply mt-2 text-sm text-slate-500}
+ .sidebar{@apply fixed bottom-0 top-[72px] left-0 w-[252px] bg-sidebar z-20 flex flex-col px-3 py-5 overflow-y-auto}
+ .workspace-switch{@apply flex items-center gap-3 p-3 mb-5 border border-slate-600/60 rounded-lg text-slate-100 min-w-0}
+ .workspace-switch>div:last-child{@apply min-w-0}
+ .workspace-switch strong{@apply block text-xs font-semibold truncate}
+ .workspace-switch small,.system-card small{@apply block text-[11px] text-slate-400 mt-1}
+ .workspace-icon{@apply flex items-center justify-center w-8 h-8 rounded-md text-indigo-300 bg-white/10 shrink-0}
+ .nav-label{@apply text-[10px] font-semibold tracking-widest text-slate-400 px-3 mb-2}
+ .nav-label.config{@apply mt-6 pt-4 border-t border-slate-600/40}
+ .nav-item{@apply relative w-full flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] text-slate-300 text-left mb-1 hover:bg-white/5 hover:text-white transition-colors}
+ .nav-item.active{@apply bg-[#3a4f72] text-white font-semibold}
+ .nav-item.active svg{@apply text-indigo-200}
+ .active-indicator{@apply absolute right-0 top-2.5 bottom-2.5 w-[3px] bg-indigo-300 rounded-l}
+ .sidebar-bottom{@apply mt-auto pt-8}
+ .system-card{@apply flex gap-3 border border-slate-600/70 rounded-lg p-3 items-center text-slate-200}
+ .system-card strong{@apply text-xs font-semibold}
+ .version{@apply block text-center text-[11px] text-slate-500 mt-4}
+ main{@apply ml-[252px] pt-[72px] min-h-screen}
+ .content{@apply max-w-[1200px] mx-auto px-8 pt-6 pb-6 flex flex-col gap-6}
+ .breadcrumb{@apply flex items-center gap-2 text-xs text-slate-500}
+ .breadcrumb strong{@apply font-medium text-slate-700}
+ .page-heading{@apply flex items-center justify-between gap-4}
+ h1{@apply text-[28px] leading-tight font-bold tracking-tight text-slate-900}
+ .page-heading p{@apply text-slate-500 mt-1.5 text-sm}
+ .primary,.secondary{@apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-semibold text-sm transition-colors whitespace-nowrap}
+ .primary{@apply bg-brand text-white hover:bg-indigo-700 shadow-sm}
+ .secondary{@apply bg-white text-slate-700 border border-slate-300 hover:bg-slate-50}
+ .small{@apply text-xs px-4 py-2}
+ .full{@apply w-full}
+ .panel{@apply rounded-xl border border-slate-200 bg-white shadow-sm}
+ .stats{@apply grid grid-cols-3 gap-4}
+ .stat{@apply flex justify-between items-start p-5}
+ .stat span{@apply text-sm text-slate-500 font-medium}
+ .stat strong{@apply block text-3xl leading-tight font-bold tracking-tight text-slate-900 mt-2}
+ .stat small{@apply block text-xs text-slate-400 mt-2}
+ .stat-icon,.stage-icon{@apply flex items-center justify-center shrink-0 w-11 h-11 rounded-xl}
+ .indigo{@apply bg-indigo-50 text-indigo-600}
+ .green{@apply bg-emerald-50 text-emerald-700}
+ .amber{@apply bg-amber-50 text-amber-700}
+ .neutral{@apply bg-slate-100 text-slate-500}
+ .upload-panel{@apply px-7 py-6}
+ .upload-intro{@apply flex flex-col items-center text-center gap-2 mb-6}
+ .hero-icon{@apply flex items-center justify-center w-12 h-12 p-3 rounded-xl bg-indigo-50 text-indigo-600}
+ .upload-intro h2{@apply text-xl font-bold text-slate-900 tracking-tight}
+ .upload-intro p{@apply text-sm text-slate-500}
+ .stepper{@apply flex items-center mb-6 max-w-[680px] mx-auto w-full}
+ .step{@apply relative flex-1 flex flex-col items-center gap-2 text-xs text-slate-500 font-medium}
+ .step-number{@apply z-10 relative flex items-center justify-center bg-slate-100 rounded-full w-9 h-9 text-sm font-semibold border border-slate-200}
+ .step.current{@apply text-indigo-600 font-semibold}
+ .step.current .step-number{@apply bg-brand text-white border-brand ring-4 ring-indigo-50}
+ .step.done .step-number{@apply bg-emerald-50 border-emerald-100 text-emerald-600}
+ .step-line{@apply absolute h-px bg-slate-200 w-full left-1/2 top-[18px]}
+ .step.done .step-line{@apply bg-emerald-300}
+ .upload-form{@apply max-w-[680px] mx-auto border-t border-slate-100 pt-5 flex flex-col gap-3}
+ label{@apply font-semibold text-sm text-slate-700}
+ input:not([type=file]),select,textarea{@apply border border-slate-200 rounded-lg bg-white px-3 py-2.5 text-sm text-slate-800 w-full}
+ input::placeholder,textarea::placeholder{@apply text-slate-400}
+ .dropzone{@apply rounded-xl border-2 border-dashed border-indigo-200 bg-[#f9faff] flex flex-col items-center justify-center gap-2 py-6 px-4 text-center text-indigo-500 transition-colors}
+ .dropzone.dragging{@apply bg-indigo-100 border-indigo-600}
+ .dropzone.selected{@apply border-emerald-300 bg-emerald-50/50}
+ .dropzone strong{@apply text-slate-800 font-semibold break-all}
+ .dropzone p{@apply text-xs text-slate-500}
+ .dropzone .secondary{@apply mt-1}
+ .form-note{@apply flex items-center justify-center gap-2 text-xs text-slate-500 text-center}
+ .panel-heading{@apply flex items-center justify-between px-5 py-4 gap-3}
+ h2{@apply font-semibold text-base text-slate-900}
+ .text-button{@apply flex items-center gap-1 text-indigo-600 text-xs font-semibold hover:text-indigo-800}
+ .table-scroll{@apply overflow-x-auto}
+ table{@apply w-full text-left text-sm border-collapse}
+ th{@apply text-xs font-medium text-slate-500 bg-slate-50 px-5 py-3 whitespace-nowrap border-y border-slate-100}
+ td{@apply px-5 py-3.5 border-b border-slate-100}
+ tr:last-child td{@apply border-b-0}
+ .file-cell{@apply flex items-center gap-3 min-w-[190px]}
+ .file-icon{@apply h-10 w-10 bg-slate-100 text-slate-500 rounded-lg flex items-center justify-center shrink-0}
+ .file-cell strong{@apply block font-semibold text-sm text-slate-800}
+ .file-cell small{@apply block text-xs text-slate-500 mt-1 break-all}
+ .pill{@apply inline-flex items-center gap-1.5 rounded-full text-xs px-2.5 py-1 font-medium whitespace-nowrap}
+ .pill i{@apply rounded-full w-1.5 h-1.5 bg-current}
+ .date-cell{@apply text-xs text-slate-500 whitespace-nowrap}
+ .icon-button{@apply flex items-center justify-center text-slate-500 rounded-md w-8 h-8 hover:bg-slate-100 hover:text-indigo-600 shrink-0}
+ .content-panel{@apply p-6 flex flex-col gap-5}
+ .content-panel .stepper{@apply mb-0 pt-2 pb-5 border-b border-slate-100}
+ .project-summary{@apply flex items-center gap-3 border-b border-slate-100 pb-5}
+ .project-summary>div:nth-child(2){@apply flex-1 min-w-0}
+ .project-summary h3{@apply text-base font-semibold break-words}
+ .project-summary p{@apply text-xs text-slate-500 break-all mt-1}
+ .progress-heading{@apply flex justify-between items-center}
+ .progress-heading strong{@apply text-indigo-600}
+ .progress-track{@apply bg-slate-100 h-2 rounded-full overflow-hidden}
+ .progress-track>div{@apply h-full bg-brand rounded-full transition-all duration-500}
+ .stages{@apply flex flex-col}
+ .stage{@apply flex items-center gap-3 py-4 border-b border-slate-100}
+ .stage>div:nth-child(2){@apply flex-1}
+ .stage strong{@apply text-sm font-semibold}
+ .stage p{@apply text-xs mt-1 text-slate-500}
+ .stage-status{@apply text-xs font-medium text-slate-500 text-right}
+ .info-note{@apply flex items-start gap-3 bg-indigo-50 border border-indigo-100 rounded-lg p-4 text-sm text-indigo-900}
+ .info-note svg{@apply shrink-0 text-indigo-600 mt-0.5}
+ .actions{@apply flex justify-end gap-3 flex-wrap}
+ .drawings{@apply grid grid-cols-1 gap-4}
+ .drawings.compare{@apply grid-cols-2}
+ .drawing-card{@apply border border-slate-200 rounded-lg overflow-hidden}
+ .drawing-toolbar,.drawing-footer{@apply flex items-center justify-between px-3 py-3 gap-2}
+ .drawing-toolbar span{@apply flex items-center gap-2 text-slate-600 text-sm}
+ .drawing-preview{@apply bg-slate-100 p-4}
+ .drawing-preview img{@apply w-full h-auto shadow-sm bg-white}
+ .drawing-footer{@apply text-xs text-slate-500}
+ .drawing-footer a{@apply text-indigo-600 flex items-center gap-1}
+ .table-controls{@apply p-5 flex gap-3 justify-between}
+ .table-controls select{@apply max-w-[180px]}
+ .search-field{@apply flex items-center gap-2 border border-slate-200 rounded-lg px-3 w-full max-w-[360px] text-slate-400}
+ .search-field input{@apply border-0 px-0}
+ .empty{@apply flex flex-col items-center gap-3 p-10 text-center text-slate-500}
+ .rule-list{@apply px-5}
+ .rule-row{@apply border-t border-slate-100 py-4 flex flex-col gap-3}
+ .rule-head{@apply flex items-center gap-3}
+ .rule-head>div:nth-child(2){@apply flex-1}
+ .rule-head h3{@apply font-semibold}
+ .rule-head p{@apply text-xs text-slate-500 mt-1}
+ textarea{@apply min-h-[66px] resize-y}
+ .padded{@apply p-5 border-t border-slate-100}
+ .settings-panel{@apply max-w-[800px]}
+ .settings-panel h2{@apply mb-1}
+ .setting-row{@apply flex justify-between items-center gap-3 border-t border-slate-100 pt-4 text-slate-500}
+ .setting-row strong{@apply text-slate-800 font-medium text-right}
+ .error{@apply text-red-600 text-xs flex items-center gap-2}
+ .toast{@apply fixed right-6 bottom-6 z-40 flex items-center gap-3 rounded-xl border border-emerald-200 bg-white shadow-lg p-3 text-emerald-800}
+ footer{@apply text-center text-xs text-slate-400 pt-1 pb-2}
+ footer span{@apply mx-1}
+ .mobile-menu,.overlay{display:none}
+ .spin{animation:spin 1.2s linear infinite}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1000px){.content{padding-left:24px;padding-right:24px}.sidebar{width:224px}main{margin-left:224px}.drawings.compare{grid-template-columns:1fr}.stat{padding:16px}.stat small{display:none}}
+@media(max-width:760px){.topbar{height:64px;padding:0 15px;gap:10px}.top-actions{gap:8px}.brand{gap:8px}.brand strong{font-size:18px}.brand small,.top-demo{display:none}.brand-mark{width:34px;height:34px}.mobile-menu{display:flex;align-items:center;color:white;margin-right:3px}.sidebar{top:64px;transform:translateX(-100%);transition:transform .2s;width:252px}.sidebar.open{transform:translateX(0)}.overlay{display:block;position:fixed;inset:64px 0 0;background:#14233788;z-index:19}main{margin-left:0;padding-top:64px}.content{padding:20px 15px;gap:18px}.page-heading{align-items:flex-start;flex-wrap:wrap}h1{font-size:25px}.stats{gap:8px}.stat{padding:12px;flex-direction:column-reverse;gap:9px}.stat-icon{width:32px;height:32px;border-radius:9px}.stat-icon svg{width:18px;height:18px}.stat span{font-size:11px}.stat strong{font-size:25px;margin-top:4px}.upload-panel,.content-panel{padding:17px}.step{font-size:11px}.form-note{font-size:11px}.stage-status{max-width:80px}.table-controls{padding:14px;flex-wrap:wrap}.table-controls select{max-width:none}.project-summary{flex-wrap:wrap}.drawing-footer{flex-wrap:wrap}.actions .primary,.actions .secondary{white-space:normal}.top-actions .avatar{width:32px;height:32px}.setting-row{font-size:12px}}
+/* Keep visually hidden table labels inside the horizontally scrolling table. */
+.table-scroll{position:relative}
+@media(max-width:760px){
+ .sidebar:not(.open){visibility:hidden}
+ .sidebar.open{visibility:visible}
+ .table-scroll th,.table-scroll td{padding-left:12px;padding-right:12px}
+}

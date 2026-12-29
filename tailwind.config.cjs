@@ -1,0 +1,1 @@
+module.exports={content:['./index.html','./src/**/*.{ts,tsx}'],theme:{extend:{colors:{navy:'#142337',sidebar:'#1c2d43',brand:'#4f46e5'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}},plugins:[]}
