@@ -26,14 +26,14 @@ def converter_available():
 def ai_enabled():
     return bool(os.getenv("GEMINI_API_KEY") and os.getenv("ISOFLOW_ALLOW_CLOUD_AI") == "1")
 
-def open_pdf(path):
+def open_pdf(path, *, review_output=False):
     try:
         doc = fitz.open(path)
         if not doc.is_pdf or doc.needs_pass or not 1 <= len(doc) <= 100:
             doc.close()
             raise ProcessingError("PDF must be unlocked and contain 1–100 pages.")
         page = doc[0]
-        if not 40 <= page.rect.width <= 3000 or not 40 <= page.rect.height <= 3000:
+        if not 40 <= page.rect.width <= 3000 or not 40 <= page.rect.height <= (3024 if review_output else 3000):
             doc.close()
             raise ProcessingError("Unsupported PDF page size.")
         return doc
@@ -137,6 +137,8 @@ def ai_proposals(folder, facts):
                   "generationConfig":{"responseMimeType":"application/json","maxOutputTokens":4096}},timeout=60)
         response.raise_for_status()
         parts=response.json()["candidates"][0]["content"]["parts"]
+        if not isinstance(parts,list) or any(not isinstance(part,dict) for part in parts):
+            raise ValueError("Malformed Gemini parts")
         result=json.loads("".join(p.get("text","") for p in parts if not p.get("thought")))
         allowed={x["id"] for x in RULES}
         if not isinstance(result,list): raise ValueError()
@@ -187,7 +189,7 @@ def finalize(folder):
         page.show_pdf_page(fitz.Rect(0,24,p.rect.width,p.rect.height+24),src,0)
         out.save(folder/"output.pdf",garbage=4,deflate=True)
     for kind in ("raw","output"):
-        with open_pdf(folder/(kind+".pdf")) as doc:
+        with open_pdf(folder/(kind+".pdf"), review_output=kind=="output") as doc:
             p=doc[0]; scale=min(2,1500/max(p.rect.width,p.rect.height))
             p.get_pixmap(matrix=fitz.Matrix(scale,scale)).save(folder/(kind+".png"))
 
