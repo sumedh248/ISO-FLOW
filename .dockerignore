@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.*
+.isoflow-data
+reference-data
+upload
+.git
+.venv
+**/__pycache__

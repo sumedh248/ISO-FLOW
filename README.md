@@ -1,46 +1,77 @@
 # IsoFlow AI
 
-Frontend-only prototype for CADWorx 3D DWG to cleaned piping isometric PDF automation.
+A hybrid piping isometric review workflow (FastAPI + React + LangGraph). Accepts a raw isometric PDF, or DWG through an explicitly configured CAD adapter. Generates a real, source-derived **review PDF**, not a construction-approved drawing.
 
 ## Run locally
 
-Requires Node.js 18+ (Node.js 22 or newer recommended) and npm.
+Python 3.11+ and Node 22 recommended. Install Tesseract OCR separately (e.g. apt install tesseract-ocr on Ubuntu; put Tesseract on PATH on Windows). OCR is optional and automatic stamp removal is disabled if OCR is not available.
 
 ```sh
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+python -m pip install -r requirements.txt
 npm ci
-npm run dev
+# Copy .env.example to .env if configuring options.
+npm run build
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open the local URL printed by Vite (normally http://localhost:5173).
+Visit http://localhost:8000 (built frontend and API on one origin).
+Swagger API: http://localhost:8000/docs.
+
+For hot-reload frontend development, keep backend on port 8000 and run `npm run dev` in a separate terminal. Visit http://localhost:5173; Vite proxies /api to FastAPI. The production build uses relative /api routes; no client-side localhost dependency.
+
+## Configure Gemini and optional reference examples
+
+Copy .env.example to .env; configure GEMINI_API_KEY, GEMINI_MODEL and ISOFLOW_ALLOW_CLOUD_AI=1 only after confirming permission to transmit drawings to Google. Without them, the local pipeline still runs. No key belongs in frontend code or Git. Live API calls require your key and quota; AI produces review proposals only.
+
+The small sample-derived policy library is in backend/rules.py. For reference retrieval, set ISOFLOW_REFERENCE_DIR to a private folder of approved three-page PDFs (page 1 raw, page 2 edited). Set ISOFLOW_ALLOW_CLOUD_REFERENCES=1 only if these documents may be sent to Gemini. Retrieval selects up to two structurally similar examples and skips exact raster matches of the input. It is lightweight heuristic retrieval, not embeddings or model training; it does not guarantee related drawings are excluded. Use separated holdout line families for evaluation. No reference PDF is bundled or committed.
+
+## Processing
+
+1. Validate signatures, limits and format; save a private project.
+2. Extract page 1, or require an adapter that produces a raw isometric PDF.
+3. Analyze vector paths, embedded text, and OCR of the header. Optionally ask Gemini for structured, sample-informed proposals.
+4. Execute a guarded local presentation rule: remove a verified, isolated extraction stamp. Compare the before/after raster outside the removal area and check embedded text. If uncertain, preserve the original.
+5. Check page dimensions and generate a report of unresolved engineering policies.
+6. Generate review PDF with an explicit banner outside the source drawing area. Compare, download, or delete the project.
+
+LangGraph orchestrates these stages; only the analysis step needs an LLM. All jobs are serialized to avoid unsafe concurrent PyMuPDF calls. Jobs persist on disk and the browser tracks project IDs. A server restart marks unfinished jobs failed; upload again. Drafts are not automatically marked engineer-approved.
+
+### Native DWG adapter contract
+
+Set ISOFLOW_DWG_CONVERTER to an absolute executable path. The executable must accept two positional arguments: source .dwg and destination raw .pdf. It must export the correct CADWorx/ISOGEN drawing and its annotations, not a generic 3D screenshot. The application uses a bounded subprocess without shell expansion. No verified converter is bundled; the API returns 422 if one is absent. The original provided DWGs have not been semantically converted or validated. Export page 1 to PDF as the fallback.
+
+### Important limitations
+
+This is a partial engineering transformation engine, not a reproduction of the exact approved page 2. It does not yet implement geometry reconstruction, weld/arrow deletion, BOM edits, layout reflow, reference/dimension corrections or authoritative engineering data enrichment. It never copies a sample target as output. All such changes remain review proposals until verified CAD operations and project standards are available. Raster comparison is a presentation safeguard, not proof of engineering equivalence.
+
+## Deployment
 
 ```sh
-npm run build
-npm run preview
+docker build -t isoflow .
+docker run --rm -p 127.0.0.1:8000:8000 --env-file .env -v isoflow-data:/data isoflow
 ```
 
-The `npm run build` command creates the `dist/` static release (not tracked in Git). Serve it over HTTP; do not open its HTML via file://. You can alternatively run `python -m http.server 8080 --directory dist`.
+For a hosted private workspace, deploy the container on a server supporting Python and a persistent writable volume; configure HTTPS, an access password (username isoflow), upload/rate limits, backups and vendor-approved converter as needed. Use a **single worker** until durable multi-worker job orchestration is added. The optional password is a shared-workspace gate, not multi-tenant authentication. Do not expose the app publicly without authentication, TLS, resource limits and a privacy review. No hosted service is provisioned by pushing GitHub code.
 
-## Pages
+## Tests
 
-Dashboard, New project, Processing workspace, Drawing comparison, Final output, Project history, Rule management, Settings. The dashboard uses a four-step Upload → Process → Review → Download interface. There is no CAD viewer.
+```sh
+python scripts/api_test.py
+python -m scripts.pipeline_test
+pip install playwright
+python -m playwright install chromium
+python scripts/smoke_test.py
+```
 
-## What is real vs simulated?
+Run against a running app. Set ISOFLOW_TEST_URL for another origin, CHROMIUM_PATH for a system binary, and ISOFLOW_TEST_SAMPLES for a private folder of PDFs. Tests exercise upload errors, first-page extraction, download and browser actions. No live Gemini or actual DWG conversion is tested without credentials and a verified adapter.
 
-- The file chooser and drag/drop work. Only the name, extension and nonzero file size are checked; file content is not validated, read, uploaded or processed.
-- A project is created locally and passes through six timed, simulated processing stages. A running job becomes a draft if the browser is refreshed; it may be restarted.
-- The two fictional sample PDFs and their PNG previews are bundled in `public/`. They are not extracted from uploaded drawings and are not suitable for engineering use. The download is the bundled cleaned sample PDF.
-- Project history, preferences, and saved planning notes use browser localStorage; clear site storage to reset the demo.
-- CAD, Gemini, cleaning rules, and engineering validation are not implemented. Rule categories are planning placeholders, not approved rules.
-- Layout uses React, TypeScript, Vite, Tailwind CSS and Lucide React; navigation is hash-based so static hosting works without server routing.
+## Verification of this revision
 
-## Source
-
-- `src/App.tsx`: pages, local state, navigation, simulation
-- `src/styles.css`: Tailwind-based responsive design
-- `public/`: sample documents and previews
-- `scripts/generate_demo.py`: optional reproducible synthetic PDF generation (requires reportlab and PyMuPDF)
-- `scripts/smoke_test.py`: optional browser workflow smoke test (requires Python Playwright and installed Chromium; set CHROMIUM_PATH and ISOFLOW_TEST_URL as needed)
-
-## Future backend handoff
-
-Replace the mock processing state with a DWG upload API, background job status events, validated raw/cleaned PDF URLs, and persisted project data. Implement only verified engineering rules after the reference PDF review.
+- Production TypeScript/Vite build passed.
+- HTTP tests passed, including all ten private sample PDFs: four isolated stamp removals (#4–7), six preserved-source drafts.
+- Offline Gemini contract test passed (mock response and network failure; no live model call).
+- Browser upload, reload, status polling, preview, download, project history and deletion passed through both Vite and FastAPI production serving. All eight routes tested at widths 320, 390, 768, 1024, and 1440 pixels with no horizontal document overflow or uncaught page errors.
+- Native DWG export, exact target-page reproduction, public hosting, and live Gemini access remain unverified or unfinished.
